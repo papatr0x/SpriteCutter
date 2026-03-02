@@ -271,6 +271,8 @@ header {
   display: inline-block;
   line-height: 0;
   box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  transform-origin: top left;
+  transition: transform 0.1s ease-out;
 }
 
 #img-canvas, #grid-canvas {
@@ -281,7 +283,7 @@ header {
 #grid-canvas {
   position: absolute;
   top: 0; left: 0;
-  pointer-events: none;
+  cursor: crosshair;
 }
 
 /* STATUS BAR */

@@ -71,6 +71,14 @@
         </div>
       </div>
 
+      <div class="field">
+        <label>Zoom</label>
+        <div class="slider-row">
+          <input type="range" id="zoom" min="25" max="400" value="100" step="25">
+          <div class="slider-val" id="zoom-val">100%</div>
+        </div>
+      </div>
+
       <div class="toggle-row">
         <span class="toggle-label">Mostrar grilla</span>
         <label class="toggle">
@@ -91,6 +99,17 @@
         <button class="fmt-btn" data-fmt="jpeg">JPG</button>
         <button class="fmt-btn" data-fmt="bmp">BMP</button>
         <button class="fmt-btn" data-fmt="webp">WebP</button>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Cols a exportar</label>
+          <input type="number" id="export-cols" value="1" min="1">
+        </div>
+        <div class="field">
+          <label>Filas a exportar</label>
+          <input type="number" id="export-rows" value="1" min="1">
+        </div>
       </div>
 
       <div class="toggle-row">

@@ -8,6 +8,7 @@ const gridCtx = gridCanvas.getContext('2d');
 
 let currentImage = null;
 let selectedFormat = 'png';
+let isDragging = false;
 
 // Controls
 const origX = document.getElementById('orig-x');
@@ -20,8 +21,13 @@ const gridOpacity = document.getElementById('grid-opacity');
 const opacityVal = document.getElementById('opacity-val');
 const lineWidth = document.getElementById('line-width');
 const lineWidthVal = document.getElementById('linewidth-val');
+const zoomRange = document.getElementById('zoom');
+const zoomVal = document.getElementById('zoom-val');
+const canvasWrapper = document.getElementById('canvas-wrapper');
 const showGrid = document.getElementById('show-grid');
 const exportGridToggle = document.getElementById('export-grid');
+const exportCols = document.getElementById('export-cols');
+const exportRows = document.getElementById('export-rows');
 const applyBtn = document.getElementById('apply-btn');
 const exportBtn = document.getElementById('export-btn');
 
@@ -46,6 +52,12 @@ gridOpacity.addEventListener('input', () => {
 lineWidth.addEventListener('input', () => {
   lineWidthVal.textContent = lineWidth.value + 'px';
   drawGrid();
+});
+
+zoomRange.addEventListener('input', () => {
+  const zoom = zoomRange.value;
+  zoomVal.textContent = zoom + '%';
+  canvasWrapper.style.transform = `scale(${zoom / 100})`;
 });
 
 showGrid.addEventListener('change', drawGrid);
@@ -135,7 +147,7 @@ function drawGrid() {
   // Vertical lines
   for (let x = ox; x <= W; x += cw) {
     gridCtx.beginPath();
-    gridCtx.moveTo(x + 0.5, 0);
+    gridCtx.moveTo(x + 0.5, oy);
     gridCtx.lineTo(x + 0.5, H);
     gridCtx.stroke();
   }
@@ -143,7 +155,7 @@ function drawGrid() {
   // Horizontal lines
   for (let y = oy; y <= H; y += ch) {
     gridCtx.beginPath();
-    gridCtx.moveTo(0, y + 0.5);
+    gridCtx.moveTo(ox, y + 0.5);
     gridCtx.lineTo(W, y + 0.5);
     gridCtx.stroke();
   }
@@ -162,6 +174,9 @@ function updateInfo() {
   const cols = Math.ceil((W - ox) / cw);
   const rows = Math.ceil((H - oy) / ch);
 
+  if (!exportCols.dataset.manual) exportCols.value = cols > 0 ? cols : 1;
+  if (!exportRows.dataset.manual) exportRows.value = rows > 0 ? rows : 1;
+
   document.getElementById('grid-info').innerHTML =
     `imagen: ${W} × ${H}px<br>` +
     `celda: ${cw} × ${ch}px<br>` +
@@ -170,26 +185,74 @@ function updateInfo() {
     `total celdas: ${cols > 0 && rows > 0 ? cols * rows : '—'}`;
 }
 
-// Cursor position
-gridCanvas.parentElement.addEventListener('mousemove', e => {
+// Cursor position and Drag
+gridCanvas.addEventListener('mousedown', e => {
+  if (!currentImage) return;
+  isDragging = true;
+  updateOriginFromMouse(e);
+});
+
+window.addEventListener('mousemove', e => {
+  if (isDragging) {
+    updateOriginFromMouse(e);
+  }
+  
+  // Cursor pos update (logic already exists below, moved here for clarity)
+  updateCursorPos(e);
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+});
+
+function updateOriginFromMouse(e) {
   const rect = imgCanvas.getBoundingClientRect();
   const scaleX = imgCanvas.width / rect.width;
   const scaleY = imgCanvas.height / rect.height;
   const px = Math.floor((e.clientX - rect.left) * scaleX);
   const py = Math.floor((e.clientY - rect.top) * scaleY);
+  
+  origX.value = Math.max(0, px);
+  origY.value = Math.max(0, py);
+  drawGrid();
+}
+
+function updateCursorPos(e) {
+  if (!currentImage) return;
+  const rect = imgCanvas.getBoundingClientRect();
+  const scaleX = imgCanvas.width / rect.width;
+  const scaleY = imgCanvas.height / rect.height;
+  const px = Math.floor((e.clientX - rect.left) * scaleX);
+  const py = Math.floor((e.clientY - rect.top) * scaleY);
+  
   const cw = Math.max(1, parseInt(cellW.value) || 32);
   const ch = Math.max(1, parseInt(cellH.value) || 32);
   const ox = parseInt(origX.value) || 0;
   const oy = parseInt(origY.value) || 0;
   const col = Math.floor((px - ox) / cw);
   const row = Math.floor((py - oy) / ch);
+  
   document.getElementById('cursor-xy').textContent =
     `${px}, ${py}px  |  celda [${col >= 0 ? col : '—'}, ${row >= 0 ? row : '—'}]`;
-});
+}
+
+// Remove old cursor pos listener
+// (The logic was previously in gridCanvas.parentElement.addEventListener('mousemove', ...))
+
+// Manual export overrides
+exportCols.addEventListener('input', () => exportCols.dataset.manual = 'true');
+exportRows.addEventListener('input', () => exportRows.dataset.manual = 'true');
 
 // EXPORT
 exportBtn.addEventListener('click', () => {
   if (!currentImage) return;
+
+  const ox = parseInt(origX.value) || 0;
+  const oy = parseInt(origY.value) || 0;
+  const cw = Math.max(1, parseInt(cellW.value) || 32);
+  const ch = Math.max(1, parseInt(cellH.value) || 32);
+  const eCols = Math.max(1, parseInt(exportCols.value) || 1);
+  const eRows = Math.max(1, parseInt(exportRows.value) || 1);
 
   const includeGrid = exportGridToggle.checked;
   const fmt = selectedFormat;
@@ -199,12 +262,24 @@ exportBtn.addEventListener('click', () => {
   const ext = extMap[fmt];
 
   const exportCanvas = document.createElement('canvas');
-  exportCanvas.width = currentImage.width;
-  exportCanvas.height = currentImage.height;
+  exportCanvas.width = eCols * cw;
+  exportCanvas.height = eRows * ch;
   const ctx = exportCanvas.getContext('2d');
 
-  ctx.drawImage(imgCanvas, 0, 0);
-  if (includeGrid) ctx.drawImage(gridCanvas, 0, 0);
+  // Draw image cropped
+  ctx.drawImage(
+    imgCanvas,
+    ox, oy, exportCanvas.width, exportCanvas.height, // source
+    0, 0, exportCanvas.width, exportCanvas.height  // destination
+  );
+
+  if (includeGrid) {
+    ctx.drawImage(
+      gridCanvas,
+      ox, oy, exportCanvas.width, exportCanvas.height, // source
+      0, 0, exportCanvas.width, exportCanvas.height  // destination
+    );
+  }
 
   exportCanvas.toBlob(blob => {
     const url = URL.createObjectURL(blob);

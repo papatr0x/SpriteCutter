@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grid Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">GRID<span>/</span>TOOL</div>
+  <button class="btn btn-secondary" onclick="document.getElementById('file-input').click()">Abrir imagen</button>
+  <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.bmp,.webp">
+  <div class="header-actions">
+    <div id="img-info" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);align-self:center;"></div>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- GRID CONFIG -->
+    <div class="section">
+      <div class="section-label">Grilla</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Origen X (px)</label>
+          <input type="number" id="orig-x" value="0" min="0">
+        </div>
+        <div class="field">
+          <label>Origen Y (px)</label>
+          <input type="number" id="orig-y" value="0" min="0">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Ancho celda (px)</label>
+          <input type="number" id="cell-w" value="32" min="1">
+        </div>
+        <div class="field">
+          <label>Alto celda (px)</label>
+          <input type="number" id="cell-h" value="32" min="1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Color de grilla</label>
+        <div class="color-row">
+          <input type="color" id="grid-color" value="#ff0000">
+          <input type="text" class="color-hex" id="color-hex" value="#ff0000" maxlength="7">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Opacidad</label>
+        <div class="slider-row">
+          <input type="range" id="grid-opacity" min="0" max="100" value="80">
+          <div class="slider-val" id="opacity-val">80%</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Grosor línea (px)</label>
+        <div class="slider-row">
+          <input type="range" id="line-width" min="1" max="5" value="1">
+          <div class="slider-val" id="linewidth-val">1px</div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Mostrar grilla</span>
+        <label class="toggle">
+          <input type="checkbox" id="show-grid" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <button class="btn btn-primary" id="apply-btn">Aplicar grilla</button>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="section">
+      <div class="section-label">Exportar</div>
+
+      <div class="format-grid">
+        <button class="fmt-btn active" data-fmt="png">PNG</button>
+        <button class="fmt-btn" data-fmt="jpeg">JPG</button>
+        <button class="fmt-btn" data-fmt="bmp">BMP</button>
+        <button class="fmt-btn" data-fmt="webp">WebP</button>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Incluir grilla</span>
+        <label class="toggle">
+          <input type="checkbox" id="export-grid">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <button class="btn btn-accent2" id="export-btn" disabled>Exportar imagen</button>
+    </div>
+
+    <!-- INFO -->
+    <div class="section">
+      <div class="section-label">Información</div>
+      <div id="grid-info" style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);line-height:1.8;">
+        Sin imagen cargada
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CANVAS AREA -->
+  <div id="drop-zone">
+    <div class="drop-icon">⬡</div>
+    <div class="drop-text">Arrastra una imagen aquí</div>
+    <div class="drop-sub">o haz click en "Abrir imagen" — PNG, JPG, BMP, WebP</div>
+  </div>
+
+  <div id="canvas-area">
+    <div id="canvas-wrapper">
+      <canvas id="img-canvas"></canvas>
+      <canvas id="grid-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <div>estado: <span id="status-text">esperando imagen</span></div>
+  <div id="cursor-pos" style="display:none">cursor: <span id="cursor-xy">—</span></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

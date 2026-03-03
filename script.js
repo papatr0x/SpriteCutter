@@ -285,7 +285,7 @@ exportBtn.addEventListener('click', () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `grid-export.${ext}`;
+    a.download = `grid-export-${cellW.value}x${cellH.value}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
     document.getElementById('status-text').textContent = `exportado como ${ext.toUpperCase()}`;
